@@ -1,0 +1,624 @@
+{
+  "info": {
+    "name": "Data generation",
+    "description": "Collection de génération automatique du quiz (Login + Rebuild DB + 10 questions thématiques Développement Web Full-Stack).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Login admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Token is returned\", function () {",
+              "    pm.expect(jsonData).to.have.property(\"token\");",
+              "});",
+              "pm.environment.set(\"access_token\", jsonData.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"{{pwd}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      }
+    },
+    {
+      "name": "02 - Rebuild DB",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Rebuild DB ok\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    pm.response.to.have.body(\"Ok\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/rebuild-db",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rebuild-db"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Question 01 - Protocole HTTP",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question created (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.not.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 1,\n  \"title\": \"Protocole HTTP\",\n  \"text\": \"Quel code de statut HTTP indique qu'une requête a réussi sans renvoyer de contenu dans le corps de la réponse ?\",\n  \"image\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDgwIDI0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzFlM2E4YSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzNiODJmNiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiByeD0iMjAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIyNDAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SFRUUCAyeHg8L3RleHQ+PC9zdmc+\",\n  \"possibleAnswers\": [\n    {\n      \"text\": \"200 OK\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"201 Created\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"204 No Content\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"304 Not Modified\",\n      \"isCorrect\": false\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Question 02 - Authentification Web",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question created (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.not.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 2,\n  \"title\": \"Authentification Web\",\n  \"text\": \"Que signifie l'acronyme JWT utilisé pour sécuriser les endpoints d'administration d'une API REST ?\",\n  \"image\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDgwIDI0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA2NWY0NiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzEwYjk4MSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiByeD0iMjAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIyNDAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SldUIEF1dGg8L3RleHQ+PC9zdmc+\",\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Java Web Transfer\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"JSON Web Token\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"JavaScript Worker Thread\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Joined Web Transaction\",\n      \"isCorrect\": false\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Question 03 - Framework Flask",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question created (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.not.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 3,\n  \"title\": \"Framework Flask\",\n  \"text\": \"En Python, quel serveur WSGI de production est couramment utilisé devant une application Flask dans un conteneur Docker ?\",\n  \"image\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDgwIDI0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzMxMmU4MSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzYzNjZmMSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiByeD0iMjAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIyNDAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Rmxhc2sgJiBXU0dJPC90ZXh0Pjwvc3ZnPg==\",\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Gunicorn\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Webpack\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Vite\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"SQLite\",\n      \"isCorrect\": false\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Question 04 - Sécurité des bases de données",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question created (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.not.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 4,\n  \"title\": \"Sécurité des bases de données\",\n  \"text\": \"Quelle pratique protège efficacement une requête SQL contre les injections SQL ?\",\n  \"image\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDgwIDI0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzdjMmQxMiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2Y5NzMxNiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiByeD0iMjAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIyNDAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U1FMaXRlIFNlY3VyaXR5PC90ZXh0Pjwvc3ZnPg==\",\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Concaténer les chaînes avec des f-strings\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Utiliser des requêtes préparées / paramétrées (?)\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Chiffrer le nom des colonnes en Base64\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Désactiver les transactions SQL\",\n      \"isCorrect\": false\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Question 05 - Sécurité navigateur",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question created (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.not.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 5,\n  \"title\": \"Sécurité navigateur\",\n  \"text\": \"Quel mécanisme HTTP permet à un serveur d'autoriser explicitement un front-end hébergé sur une autre origine à appeler son API ?\",\n  \"image\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDgwIDI0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzU4MWM4NyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2E4NTVmNyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiByeD0iMjAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIyNDAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Q09SUzwvdGV4dD48L3N2Zz4=\",\n  \"possibleAnswers\": [\n    {\n      \"text\": \"DNS\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"ARP\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"CORS (Cross-Origin Resource Sharing)\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"SMTP\",\n      \"isCorrect\": false\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Question 06 - Vue.js",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question created (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.not.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 6,\n  \"title\": \"Vue.js\",\n  \"text\": \"Dans Vue 3 (Composition API), quelle fonction permet de créer une référence réactive pour une valeur primitive ?\",\n  \"image\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDgwIDI0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0NTMyZCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzIyYzU1ZSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiByeD0iMjAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIyNDAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+VnVlLmpzIDM8L3RleHQ+PC9zdmc+\",\n  \"possibleAnswers\": [\n    {\n      \"text\": \"ref()\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"useState()\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"ngModel()\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"querySelector()\",\n      \"isCorrect\": false\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Question 07 - Conteneurisation Docker",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question created (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.not.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 7,\n  \"title\": \"Conteneurisation Docker\",\n  \"text\": \"Quelle instruction d'un Dockerfile définit la commande exécutée par défaut au démarrage d'un conteneur ?\",\n  \"image\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDgwIDI0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBjNGE2ZSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzBlYTVlOSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiByeD0iMjAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIyNDAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RG9ja2VyPC90ZXh0Pjwvc3ZnPg==\",\n  \"possibleAnswers\": [\n    {\n      \"text\": \"FROM\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"COPY\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"WORKDIR\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"CMD\",\n      \"isCorrect\": true\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Question 08 - Architecture REST",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question created (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.not.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 8,\n  \"title\": \"Architecture REST\",\n  \"text\": \"Selon les conventions REST, quelle méthode HTTP est la plus adaptée pour remplacer / modifier une ressource existante identifiée par son ID ?\",\n  \"image\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDgwIDI0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzgzMTg0MyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2VjNDg5OSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiByeD0iMjAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIyNDAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UkVTVCBBUEk8L3RleHQ+PC9zdmc+\",\n  \"possibleAnswers\": [\n    {\n      \"text\": \"GET\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"PUT\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"HEAD\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"OPTIONS\",\n      \"isCorrect\": false\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Question 09 - Stockage navigateur",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question created (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.not.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 9,\n  \"title\": \"Stockage navigateur\",\n  \"text\": \"Quelle API du navigateur permet au front-end de conserver un jeton ou un nom de joueur côté client même après actualisation de la page ?\",\n  \"image\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDgwIDI0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzcxM2YxMiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2VhYjMwOCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiByeD0iMjAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIyNDAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+V2ViIFN0b3JhZ2U8L3RleHQ+PC9zdmc+\",\n  \"possibleAnswers\": [\n    {\n      \"text\": \"localStorage\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Math.random()\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"console.table()\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"navigator.vibrate()\",\n      \"isCorrect\": false\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Add Question 10 - Éco-conception Web",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Question created (200)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.id).to.not.be.null;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{access_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"position\": 10,\n  \"title\": \"Éco-conception Web\",\n  \"text\": \"Quel levier réduit directement l'empreinte réseau d'une application de quiz contenant des illustrations ?\",\n  \"image\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiB2aWV3Qm94PSIwIDAgNDgwIDI0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzEzNGU0YSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE0YjhhNiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0ODAiIGhlaWdodD0iMjQwIiByeD0iMjAiIGZpbGw9InVybCgjZykiLz48dGV4dCB4PSIyNDAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+R3JlZW4gSVQ8L3RleHQ+PC9zdmc+\",\n  \"possibleAnswers\": [\n    {\n      \"text\": \"Envoyer des images bitmap non compressées de 15 Mo\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Recharger toute la base à chaque clic\",\n      \"isCorrect\": false\n    },\n    {\n      \"text\": \"Utiliser des images légères / vectorielles optimisées (< 1 Mo)\",\n      \"isCorrect\": true\n    },\n    {\n      \"text\": \"Multiplier les requêtes polling toutes les 10 ms\",\n      \"isCorrect\": false\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/questions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "questions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "99 - Verify 10 questions generated",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Quiz has 10 questions\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    var info = pm.response.json();",
+              "    pm.expect(info.size).to.equal(10);",
+              "    pm.expect(info.scores.length).to.equal(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/quiz-info",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "quiz-info"
+          ]
+        }
+      }
+    }
+  ]
+}

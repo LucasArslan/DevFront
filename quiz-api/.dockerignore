@@ -2,3 +2,6 @@ venv/
 .vscode
 __pycache__
 quiz.db
+*.md
+*.svg
+*.postman_collection.json

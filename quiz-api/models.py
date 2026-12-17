@@ -1,113 +1,103 @@
 class PossibleAnswer:
-    def __init__(self, text: str, is_correct: bool, answer_id=None):
+    def __init__(self, text, is_correct, answer_id=None):
         self.id = answer_id
         self.text = text
         self.is_correct = bool(is_correct)
 
-    def to_json(self) -> dict:
-        data = {
+    def to_json(self):
+        result = {
             "text": self.text,
-            "isCorrect": self.is_correct,
+            "isCorrect": self.is_correct
         }
         if self.id is not None:
-            data["id"] = self.id
-        return data
+            result["id"] = self.id
+        return result
 
-    @classmethod
-    def from_json(cls, data: dict) -> "PossibleAnswer":
-        if not isinstance(data, dict):
-            raise ValueError("Invalid answer payload")
-        if "text" not in data or "isCorrect" not in data:
-            raise KeyError("Missing answer fields")
+    @staticmethod
+    def from_json(data):
+        if not isinstance(data, dict) or "text" not in data or "isCorrect" not in data:
+            raise ValueError("Format de réponse invalide")
         if not isinstance(data["text"], str) or not isinstance(data["isCorrect"], bool):
-            raise ValueError("Invalid answer field types")
-        return cls(
-            answer_id=data.get("id"),
+            raise ValueError("Types des champs de réponse invalides")
+
+        return PossibleAnswer(
             text=data["text"],
             is_correct=data["isCorrect"],
+            answer_id=data.get("id")
         )
 
 
 class Question:
-    def __init__(
-        self,
-        title: str,
-        text: str,
-        image: str,
-        position: int,
-        possible_answers=None,
-        question_id=None,
-    ):
+    def __init__(self, title, text, image, position, possible_answers=None, question_id=None):
         self.id = question_id
         self.title = title
         self.text = text
         self.image = image
         self.position = position
-        self.possible_answers = (
-            possible_answers if possible_answers is not None else []
-        )
+        self.possible_answers = possible_answers if possible_answers is not None else []
 
-    def to_json(self) -> dict:
-        data = {
+    def to_json(self):
+        result = {
             "position": self.position,
             "title": self.title,
             "text": self.text,
             "image": self.image,
-            "possibleAnswers": [
-                ans.to_json() if isinstance(ans, PossibleAnswer) else ans
-                for ans in self.possible_answers
-            ],
+            "possibleAnswers": [answer.to_json() for answer in self.possible_answers]
         }
         if self.id is not None:
-            data["id"] = self.id
-        return data
+            result["id"] = self.id
+        return result
 
-    @classmethod
-    def from_json(cls, data: dict) -> "Question":
+    @staticmethod
+    def from_json(data):
         if not isinstance(data, dict):
-            raise ValueError("Invalid question payload")
+            raise ValueError("Données JSON de question manquantes")
+
+        for field in ("position", "title", "text"):
+            if field not in data:
+                raise KeyError(f"Champ obligatoire manquant : {field}")
+
         position = data["position"]
         title = data["title"]
         text = data["text"]
         image = data.get("image", "")
         raw_answers = data.get("possibleAnswers", [])
 
-        if (
-            not isinstance(position, int)
-            or isinstance(position, bool)
-            or not isinstance(title, str)
-            or not isinstance(text, str)
-            or not isinstance(image, str)
-            or not isinstance(raw_answers, list)
-        ):
-            raise ValueError("Invalid question field types")
+        if type(position) is not int or not isinstance(title, str) or not isinstance(text, str):
+            raise ValueError("Types invalides dans la question")
+        if not isinstance(image, str) or not isinstance(raw_answers, list):
+            raise ValueError("Format d'image ou de réponses invalide")
 
-        answers = [PossibleAnswer.from_json(a) for a in raw_answers]
-        # Avoid duplicate answer texts within the same question
-        texts = [a.text for a in answers]
-        if len(texts) != len(set(texts)):
-            raise ValueError("Duplicate possible answers are not allowed")
+        answers = [PossibleAnswer.from_json(item) for item in raw_answers]
 
-        return cls(
-            question_id=data.get("id"),
-            position=position,
+        # Évite les doublons dans les réponses proposées pour une même question
+        seen_texts = set()
+        for ans in answers:
+            if ans.text in seen_texts:
+                raise ValueError(
+                    "Deux réponses ne peuvent pas avoir le même texte")
+            seen_texts.add(ans.text)
+
+        return Question(
             title=title,
             text=text,
             image=image,
+            position=position,
             possible_answers=answers,
+            question_id=data.get("id")
         )
 
 
-class ParticipationResult:
-    def __init__(self, player_name: str, score: int, date: str, participation_id=None):
+class Participation:
+    def __init__(self, player_name, score, date, participation_id=None):
         self.id = participation_id
         self.player_name = player_name
         self.score = score
         self.date = date
 
-    def to_json(self) -> dict:
+    def to_json(self):
         return {
             "playerName": self.player_name,
             "score": self.score,
-            "date": self.date,
+            "date": self.date
         }

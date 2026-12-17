@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420">
+  <defs>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <marker id="crowfoot" viewBox="0 0 16 16" refX="15" refY="8" markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M 0 8 L 15 8 M 15 2 L 5 8 L 15 14" fill="none" stroke="#334155" stroke-width="1.8"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="420" fill="#f8fafc"/>
+  <text x="480" y="42" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">
+    Schéma du modèle de données SQLite — Quiz App (quiz.db)
+  </text>
+
+  <!-- Relation Line: Question (1) -> PossibleAnswer (0..N) -->
+  <line x1="300" y1="155" x2="375" y2="155" stroke="#334155" stroke-width="2" marker-end="url(#crowfoot)"/>
+  <line x1="312" y1="147" x2="312" y2="163" stroke="#334155" stroke-width="2"/>
+  <text x="338" y="140" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">1 : N</text>
+
+  <!-- Table 1: Question -->
+  <g transform="translate(40, 85)" filter="url(#shadow)">
+    <rect width="260" height="230" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <path d="M 0 10 Q 0 0 10 0 L 250 0 Q 260 0 260 10 L 260 44 L 0 44 Z" fill="#1e40af"/>
+    <text x="130" y="28" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">Question</text>
+
+    <g font-family="Consolas, monospace" font-size="13" fill="#1e293b">
+      <rect x="12" y="56" width="28" height="20" rx="4" fill="#dbeafe"/>
+      <text x="26" y="70" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">PK</text>
+      <text x="48" y="71" font-weight="700">id</text>
+      <text x="246" y="71" fill="#64748b" text-anchor="end">INTEGER</text>
+
+      <line x1="12" y1="84" x2="248" y2="84" stroke="#f1f5f9"/>
+      <text x="48" y="106">position</text>
+      <text x="246" y="106" fill="#64748b" text-anchor="end">INTEGER NOT NULL</text>
+
+      <line x1="12" y1="118" x2="248" y2="118" stroke="#f1f5f9"/>
+      <text x="48" y="140">title</text>
+      <text x="246" y="140" fill="#64748b" text-anchor="end">TEXT NOT NULL</text>
+
+      <line x1="12" y1="152" x2="248" y2="152" stroke="#f1f5f9"/>
+      <text x="48" y="174">text</text>
+      <text x="246" y="174" fill="#64748b" text-anchor="end">TEXT NOT NULL</text>
+
+      <line x1="12" y1="186" x2="248" y2="186" stroke="#f1f5f9"/>
+      <text x="48" y="208">image</text>
+      <text x="246" y="208" fill="#64748b" text-anchor="end">TEXT (Base64)</text>
+    </g>
+  </g>
+
+  <!-- Table 2: PossibleAnswer -->
+  <g transform="translate(378, 85)" filter="url(#shadow)">
+    <rect width="275" height="230" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <path d="M 0 10 Q 0 0 10 0 L 265 0 Q 275 0 275 10 L 275 44 L 0 44 Z" fill="#0f766e"/>
+    <text x="137" y="28" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">PossibleAnswer</text>
+
+    <g font-family="Consolas, monospace" font-size="13" fill="#1e293b">
+      <rect x="12" y="56" width="28" height="20" rx="4" fill="#ccfbf1"/>
+      <text x="26" y="70" font-size="11" font-weight="700" fill="#0f766e" text-anchor="middle">PK</text>
+      <text x="48" y="71" font-weight="700">id</text>
+      <text x="261" y="71" fill="#64748b" text-anchor="end">INTEGER</text>
+
+      <line x1="12" y1="84" x2="263" y2="84" stroke="#f1f5f9"/>
+      <rect x="12" y="92" width="28" height="20" rx="4" fill="#fef3c7"/>
+      <text x="26" y="106" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">FK</text>
+      <text x="48" y="106" font-weight="700">question_id</text>
+      <text x="261" y="106" fill="#64748b" text-anchor="end">INTEGER NOT NULL</text>
+
+      <line x1="12" y1="118" x2="263" y2="118" stroke="#f1f5f9"/>
+      <text x="48" y="140">answer_order</text>
+      <text x="261" y="140" fill="#64748b" text-anchor="end">INTEGER NOT NULL</text>
+
+      <line x1="12" y1="152" x2="263" y2="152" stroke="#f1f5f9"/>
+      <text x="48" y="174">text</text>
+      <text x="261" y="174" fill="#64748b" text-anchor="end">TEXT NOT NULL</text>
+
+      <line x1="12" y1="186" x2="263" y2="186" stroke="#f1f5f9"/>
+      <text x="48" y="208">is_correct</text>
+      <text x="261" y="208" fill="#64748b" text-anchor="end">INTEGER (0/1)</text>
+    </g>
+  </g>
+
+  <!-- Table 3: Participation -->
+  <g transform="translate(685, 85)" filter="url(#shadow)">
+    <rect width="235" height="196" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+    <path d="M 0 10 Q 0 0 10 0 L 225 0 Q 235 0 235 10 L 235 44 L 0 44 Z" fill="#6d28d9"/>
+    <text x="117" y="28" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">Participation</text>
+
+    <g font-family="Consolas, monospace" font-size="13" fill="#1e293b">
+      <rect x="12" y="56" width="28" height="20" rx="4" fill="#ede9fe"/>
+      <text x="26" y="70" font-size="11" font-weight="700" fill="#6d28d9" text-anchor="middle">PK</text>
+      <text x="48" y="71" font-weight="700">id</text>
+      <text x="221" y="71" fill="#64748b" text-anchor="end">INTEGER</text>
+
+      <line x1="12" y1="84" x2="223" y2="84" stroke="#f1f5f9"/>
+      <text x="48" y="106">player_name</text>
+      <text x="221" y="106" fill="#64748b" text-anchor="end">TEXT NOT NULL</text>
+
+      <line x1="12" y1="118" x2="223" y2="118" stroke="#f1f5f9"/>
+      <text x="48" y="140">score</text>
+      <text x="221" y="140" fill="#64748b" text-anchor="end">INTEGER</text>
+
+      <line x1="12" y1="152" x2="223" y2="152" stroke="#f1f5f9"/>
+      <text x="48" y="174">date</text>
+      <text x="221" y="174" fill="#64748b" text-anchor="end">TEXT (datetime)</text>
+    </g>
+  </g>
+
+  <text x="480" y="380" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#64748b" text-anchor="middle">
+     Clé étrangère : PossibleAnswer.question_id → Question.id  |  Participation stocke l'historique indépendant des résultats
+  </text>
+</svg>
