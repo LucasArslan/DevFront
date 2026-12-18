@@ -26,5 +26,8 @@ COPY . .
 LABEL maintainer="Arslan Lucas <arslan.lucas@esiee.fr>" \
     version="1.0"
 
+# Exposition du port Gunicorn (utile pour Docker Desktop / Container Tools)
+EXPOSE 5000
+
 # Commande de démarrage du serveur gunicorn
 CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app", "--log-level", "info", "--error-logfile", "-", "--access-logfile", "-"]
