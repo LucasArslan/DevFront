@@ -43,4 +43,32 @@ export default {
       answers,
     });
   },
+
+  login(password) {
+    return this.call('post', 'login', { password });
+  },
+
+  getQuestionById(id) {
+    return this.call('get', 'questions/' + id);
+  },
+
+  createQuestion(question, token) {
+    return this.call('post', 'questions', question, token);
+  },
+
+  updateQuestion(id, question, token) {
+    return this.call('put', 'questions/' + id, question, token);
+  },
+
+  deleteQuestion(id, token) {
+    return this.call('delete', 'questions/' + id, null, token);
+  },
+
+  deleteAllQuestions(token) {
+    return this.call('delete', 'questions/all', null, token);
+  },
+
+  deleteAllParticipations(token) {
+    return this.call('delete', 'participations/all', null, token);
+  },
 };
